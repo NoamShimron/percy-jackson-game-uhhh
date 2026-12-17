@@ -6,7 +6,7 @@ Continuous ten-region map, five chapters, six phased encounters, three endings, 
 
 ## Current distribution
 
-The Windows binary is withdrawn following a Defender detection. See SECURITY.md. Distribute the source project only. The release ZIP contains the tracked project files, art, scripts, tests and documentation. Rebuild the ZIP after changes and verify a clean import before publishing.
+Windows uses an unmodified Godot 4.7.2 x64 runtime with a separate PCK. The portable ZIP and Windows test workflow live on the qa/ichor-windows-folder branch. Keep the two files together. The original single-file export remains withdrawn. See SECURITY.md for exact hashes, checks and limitations.
 
 ## Structure
 

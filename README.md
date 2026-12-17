@@ -4,14 +4,20 @@ A single-player, third-person mythological RPG built with Godot 4.7.2 and GDScri
 
 ## Play
 
-**Windows security notice.** The old standalone game download was withdrawn after a Defender report. Keep it quarantined or removed. Leave Chrome and Defender protections enabled. If either flags another file, stop. See the [security advisory](https://github.com/NoamShimron/percy-jackson-game-uhhh/blob/main/SECURITY.md).
+1. [Download ICHOR for Windows x64](https://github.com/NoamShimron/percy-jackson-game-uhhh/raw/3a1a017b111fc7643b04c6a8670767e965cf9609/ICHOR-Portable-Windows-x64.zip).
+2. Right-click the ZIP, choose **Extract All** and select an empty folder.
+3. Open **ICHOR** in the extracted folder and double-click **ICHOR.exe**. Keep **ICHOR.pck** beside it. No editor, installation or setup script is needed.
+
+The older single-file version remains withdrawn. Do not restore it. Keep protections enabled and stop if prompted by a security alert. Read the [security advisory](https://github.com/NoamShimron/percy-jackson-game-uhhh/blob/main/SECURITY.md) for the tested file hashes.
+
+## Optional source edition
 
 1. [Download the ICHOR source project](https://github.com/NoamShimron/percy-jackson-game-uhhh/raw/refs/heads/main/downloads/ICHOR-Source.zip). In File Explorer, right-click the ZIP and select **Extract All**. Choose a new folder.
 2. Get the standard editor from [Godot’s official 4.7.2 release](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable). On Windows x64 choose **Godot_v4.7.2-stable_win64.exe.zip** under **Assets**. Extract the editor into a separate folder. Skip this step if you already have the editor.
 3. Open the Godot editor. Choose **Import**, browse to the extracted game folder and select **project.godot**. Open the project and let the assets import.
 4. Press **F5** or click **Run Project** to play. Choose **New journey**. Press **F8** in the editor to stop. The world is generated at runtime, so the scene can appear empty in the editor.
 
-The game download contains GDScript and assets. It requires no plugins, .NET SDK, export templates or game installer to play. Only open projects you trust.
+The source download contains GDScript and assets. It requires no plugins, .NET SDK, export templates or game installer to play. Only open projects you trust.
 
 [Player guide](PLAYER_GUIDE.md) · [Security advisory](SECURITY.md)
 
@@ -48,7 +54,9 @@ The single chronicle autosaves at story and petition milestones. Use Archive →
 
 ## Windows distribution
 
-The standalone export is on hold pending [security review](SECURITY.md). The project runs in the standard editor. The Compatibility renderer uses a 1920×1080 design canvas and a 1280×720 starting window. Toggle fullscreen in Settings. Disabling shadows also disables MSAA.
+The portable Windows folder contains the unmodified Godot 4.7.2 x64 runtime and a separate data file. Both files are required. The older single-file EXE remains withdrawn. See [build verification](SECURITY.md).
+
+The Compatibility renderer uses a 1920×1080 design canvas and a 1280×720 starting window. Toggle fullscreen in Settings. Disabling shadows also disables MSAA.
 
 ## Tests
 
