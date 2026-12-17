@@ -71,7 +71,7 @@ func journal():
 		var q=int(k)
 		var state=save.quests[k]
 		if state==1: option(D.quests[q][0]+"   /   "+D.regions[D.quests[q][1]],track.bind(q))
-		else: option("✓  "+D.quests[q][0],record.bind(q,state))
+		else: option("Done   "+D.quests[q][0],record.bind(q,state))
 	option("Back",pause_menu)
 func record(q,s):
 	menu("record",D.quests[q][0],D.quests[q][s+3])
@@ -91,7 +91,7 @@ func travel(i):
 	resume()
 func gear():
 	menu("gear","Armory",arms[save.weapon]+"    /    "+(D.relics[save.equip] if save.equip>=0 else "No relic equipped"))
-	for i in arms.size(): option(("◆   " if i==save.weapon else "     ")+arms[i],equip.bind(i))
+	for i in arms.size(): option(("Equipped   " if i==save.weapon else "     ")+arms[i],equip.bind(i))
 	for i in 4:
 		if save.items.has(i): option(D.relics[i].split(" •")[0],relic.bind(i))
 	option("Back",pause_menu)

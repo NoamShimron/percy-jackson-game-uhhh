@@ -39,7 +39,7 @@ func _draw():
 			for i in 12:
 				var p=Vector2(x+w*.5,y+165)+Vector2.RIGHT.rotated(i*PI/6+g.clock*.2)*76
 				draw_circle(p,4,gold)
-			text("Ι",x,y+195,89,gold,1,w,true)
+			text("I",x,y+195,89,gold,1,w,true)
 		text(g.title,x,y+(370 if start else 103),105 if start else 46,gold,1,w,true)
 		line(x+60,y+(398 if start else 132),w-120)
 		if start: text(g.body,x,y+458,37,pale,1,w,true)
@@ -63,7 +63,7 @@ func _draw():
 				if i==g.region: draw_arc(a,37,0,TAU,40,pale,3)
 				text(str(i+1),a.x-22,a.y+8,23,navy,1,44)
 				text(g.D.regions[i].split(" ")[0],a.x-94,a.y+67,18,pale,1,188)
-		text("↑  ↓    Select       /       Enter   Confirm       /       Esc   Back",x,y+902,18,gold,1,w)
+		text("W  S    Select       /       Enter   Confirm       /       Esc   Back",x,y+902,18,gold,1,w)
 		return
 	panel(42,38,406,156)
 	text(g.D.regions[g.region],67,83,27,gold,0,365,true)
@@ -94,7 +94,7 @@ func _draw():
 		rect.size.x*=max(0.,float(f.hp)/f.total)
 		draw_rect(rect,Color("e64a4e"))
 		draw_rect(Rect2(pos.x-w*.5,pos.y+14,w*float(f.posture)/f.poise,4),gold)
-		if f==g.locked: text("◇",pos.x-12,pos.y+52,32,gold)
+		if f==g.locked: marker(pos+Vector2(0,40),"◇",gold)
 	if g.notice>0:
 		panel(mid-540,size.y-407,1080,124)
 		draw_multiline_string(ThemeDB.fallback_font,Vector2(mid-520,size.y-360),g.note,HORIZONTAL_ALIGNMENT_CENTER,1040,30,3,pale)
@@ -116,4 +116,18 @@ func waypoint(p,s,c):
 	var loc=cam.unproject_position(p+Vector3.UP*3.8)
 	if cam.is_position_behind(p): loc=Vector2(80 if v.dot(cam.basis.x)<0 else size.x-80,size.y*.55)
 	loc=loc.clamp(Vector2(80,255),size-Vector2(80,260))
-	text(s+" "+str(roundi(v.length()))+"m",loc.x-80,loc.y,25,c,1,160)
+	marker(loc, s, c)
+	text(str(roundi(v.length()))+"m",loc.x-80,loc.y+38,25,c,1,160)
+
+# Render navigation symbols even when the platform font lacks those characters.
+func marker(pos,s,c):
+	if s=="◎":
+		draw_arc(pos,13,0,TAU,32,c,3,true)
+		draw_circle(pos,5,c)
+		return
+	var corners=PackedVector2Array()
+	for offset in [Vector2.UP,Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT,Vector2.UP]:
+		corners.append(pos+offset*13)
+	draw_polyline(corners,navy,6,true)
+	if s=="◆": draw_colored_polygon(corners.slice(0,4),c)
+	draw_polyline(corners,c,2,true)
