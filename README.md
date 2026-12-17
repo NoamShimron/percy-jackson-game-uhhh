@@ -4,11 +4,18 @@ A single-player, third-person mythological RPG built with Godot 4.7.2 and GDScri
 
 ## Play
 
-[Download ICHOR for Windows x64](https://github.com/NoamShimron/percy-jackson-game-uhhh/raw/refs/heads/main/downloads/ICHOR-Windows.zip) · [Player guide](PLAYER_GUIDE.md)
+**Windows security notice.** The old standalone game download was withdrawn after a Defender report. Keep it quarantined or removed. Leave Chrome and Defender protections enabled. If either flags another file, stop. See the [security advisory](https://github.com/NoamShimron/percy-jackson-game-uhhh/blob/main/SECURITY.md).
 
-On Windows x64, launch **ICHOR.exe** from the release. The executable contains its own game data. No account, network connection, plugins or paid assets are required.
+1. [Download the ICHOR source project](https://github.com/NoamShimron/percy-jackson-game-uhhh/raw/refs/heads/main/downloads/ICHOR-Source.zip). In File Explorer, right-click the ZIP and select **Extract All**. Choose a new folder.
+2. Get the standard editor from [Godot’s official 4.7.2 release](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable). On Windows x64 choose **Godot_v4.7.2-stable_win64.exe.zip** under **Assets**. Extract the editor into a separate folder. Skip this step if you already have the editor.
+3. Open the Godot editor. Choose **Import**, browse to the extracted game folder and select **project.godot**. Open the project and let the assets import.
+4. Press **F5** or click **Run Project** to play. Choose **New journey**. Press **F8** in the editor to stop. The world is generated at runtime, so the scene can appear empty in the editor.
 
-To run the source, install the standard Godot 4.7.2 editor. Extract the source archive, import **project.godot**, let Godot import Cinzel, then press **F5**. Alternatively, with the editor binary available as `godot`, run these commands from the project root.
+The game download contains GDScript and assets. It requires no plugins, .NET SDK, export templates or game installer to play. Only open projects you trust.
+
+[Player guide](PLAYER_GUIDE.md) · [Security advisory](SECURITY.md)
+
+For command-line use with the official editor on your path, run the following from the extracted project folder.
 
 ```sh
 godot --headless --editor --quit
@@ -39,16 +46,9 @@ At camp, meet the residents walking around the fire. Learn from Mira, Ion and Or
 
 The single chronicle autosaves at story and petition milestones. Use Archive → Save game between milestones. New journey asks before replacing an existing save. Progress lives in `user://oath.json` under Godot's application data directory. On Windows look in `%APPDATA%\Godot\app_userdata\ICHOR The Forgotten Oath`. Encounters restart on reload. Settings use a separate preferences file.
 
-## Export Windows x64
+## Windows distribution
 
-Install the matching **4.7.2 stable** export templates via Editor → Manage Export Templates. Create a `build` directory in the project root. Use Project → Export → Windows Desktop → Export Project, or run
-
-```sh
-godot --headless --editor --quit
-godot --headless --export-release "Windows Desktop" build/ICHOR.exe
-```
-
-The Compatibility renderer uses a 1920×1080 design canvas and a 1280×720 starting window. Toggle fullscreen in Settings. Disabling shadows also disables MSAA. The build is unsigned.
+The standalone export is on hold pending [security review](SECURITY.md). The project runs in the standard editor. The Compatibility renderer uses a 1920×1080 design canvas and a 1280×720 starting window. Toggle fullscreen in Settings. Disabling shadows also disables MSAA.
 
 ## Tests
 

@@ -1,10 +1,13 @@
 # Start here
 
-**Windows 10 or 11, x64.** Download ICHOR-Windows.zip from the chat to your Windows PC. In File Explorer, open Downloads, right-click the ZIP, choose **Extract All**, then **Extract**. Inside the extracted folder double-click **ICHOR.exe**. Windows may hide the .exe extension. Look for the file whose type is Application. Keep the license files with the game.
+**Windows security notice.** The old standalone game download was withdrawn after a Defender report. Keep it quarantined or removed. Leave Chrome and Defender protections enabled. If either flags another file, stop. See the [security advisory](https://github.com/NoamShimron/percy-jackson-game-uhhh/blob/main/SECURITY.md).
 
-You need no Godot installation, launcher, account or internet connection to play this build. It is an unsigned Windows application. Only run files from a source you trust. If Windows security blocks the program, keep your protections enabled and use the source instructions below.
+1. [Download the ICHOR source project](https://github.com/NoamShimron/percy-jackson-game-uhhh/raw/refs/heads/main/downloads/ICHOR-Source.zip). In File Explorer, right-click the ZIP and select **Extract All**. Choose a new folder.
+2. Get the standard editor from [Godot’s official 4.7.2 release](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable). On Windows x64 choose **Godot_v4.7.2-stable_win64.exe.zip** under **Assets**. Extract the editor into a separate folder. Skip this step if you already have the editor.
+3. Open the Godot editor. Choose **Import**, browse to the extracted game folder and select **project.godot**. Open the project and let the assets import.
+4. Press **F5** or click **Run Project** to play. Choose **New journey**. Press **F8** in the editor to stop. The world is generated at runtime, so the scene can appear empty in the editor.
 
-**If the download link only opens a file preview**, use its download or Save as action. In the cloud workspace the two ZIPs are under `/workspace/percy-jackson-game-uhhh/build/`. These paths belong to the cloud computer. Opening the project on GitHub won't retrieve this local build.
+The game download contains GDScript and assets. It requires no plugins, .NET SDK, export templates or game installer to play. Only open projects you trust.
 
 ## First five minutes
 
@@ -165,4 +168,4 @@ Back up the save after defeating Aporos and before the final decision to explore
 - **Getting stuck.** Back away, approach from another angle, hold Space against a climbable surface, or travel via M when safe.
 - **Poor performance or discomfort.** In Settings turn shadows off to disable shadows and multisample anti-aliasing. Reduce camera motion, use windowed mode and adjust volume. Native Windows frame rate and controller compatibility remain unverified.
 - **No Continue button.** Check that you started a journey under the same Windows account and that oath.json is present. Back it up before starting another journey.
-- **Want to edit the game or use Linux/macOS?** Download ICHOR-Source.zip, extract it and install the standard [Godot 4.7.2 editor](https://godotengine.org/download/archive/4.7.2-stable/) for your OS. Choose **Import**, select **project.godot**, open it, wait for the font import and press **F5**. Press **F8** to stop. The world is created by scripts at runtime, so the scene can appear empty in the editor. See README.md in the archive for tests and Windows export instructions.
+- **Using Linux or macOS?** Choose the official Godot editor for your operating system and follow the same import steps. See README.md for test instructions.

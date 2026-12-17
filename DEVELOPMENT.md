@@ -4,12 +4,16 @@
 
 Continuous ten-region map, five chapters, six phased encounters, three endings, twelve petitions, sanctuary games, eight lineages, nine mastery tracks, seven armaments, allies, equipment, favor, oath, hubris, weather, procedural presentation, local saves and a Windows export preset.
 
+## Current distribution
+
+The Windows binary is withdrawn following a Defender detection. See SECURITY.md. Distribute the source project only. The release ZIP contains the tracked project files, art, scripts, tests and documentation. Rebuild the ZIP after changes and verify a clean import before publishing.
+
 ## Structure
 
 - Asterion.tscn instantiates game.gd. Inheritance runs from combat through powers, encounters, adventure and games to game. The root owns the physics loop, menus, settings and input.
 - chronicle.gd holds authored tables. Story rows contain chapter, region, encounter code, objective and optional dialogue and choices. Advance updates the checkpoint. Keep indices stable for existing saves.
 - world.gd owns terrain sampling, collision bounds, weather, landmarks and culling. art.gd creates meshes, articulated actors, effects and static batches. hud.gd draws controls in canvas coordinates. audio.gd caches generated sounds.
-- Tests and export commands are in README.md. Run the three suites after changing story order, enemy timings or movement. Inspect output for script errors as well as exit codes.
+- Test commands are in README.md. Run the three suites after changing story order, enemy timings or movement. Inspect output for script errors as well as exit codes.
 
 ## Next work
 

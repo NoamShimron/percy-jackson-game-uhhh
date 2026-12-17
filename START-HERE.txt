@@ -1,0 +1,18 @@
+ICHOR • The Forgotten Oath
+Godot source edition
+
+This is a game project for the official Godot editor. No game EXE is included.
+The previous Windows build was withdrawn after a Defender report. Keep it
+quarantined or removed. Keep security protections on and stop if alerted.
+
+1. Extract this ZIP into its own folder.
+2. Get Godot 4.7.2 from the official release page if needed.
+   https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable
+   Windows x64 users can select Godot_v4.7.2-stable_win64.exe.zip under Assets.
+   Extract Godot into a separate folder.
+3. Open Godot. Choose Import and select project.godot in this game's folder.
+4. Open the project and wait for import to finish. Press F5 to play.
+   The world is generated when you play. The editor scene may look empty.
+
+Start a New journey. Use WASD to move, mouse to look, E to interact,
+and Tab to open the archive. See PLAYER_GUIDE.md for the walkthrough.

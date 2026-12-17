@@ -2,3 +2,9 @@
 build/
 *.tmp
 export_credentials.cfg
+
+# Keep native exports and old release archives out of the source distribution.
+*.exe
+*.pck
+downloads/*.zip
+!downloads/ICHOR-Source.zip
