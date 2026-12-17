@@ -21,6 +21,7 @@ jobs:
           $zip = "ICHOR-Portable-Windows-x64.zip"
           Assert-SHA256 $zip "01b55e1a5184bebcdbd6e36c5c31ef835e354d867c85ea9452917b4d97875aa1"
           Expand-Archive $zip -DestinationPath .\unpacked
+          Copy-Item $zip -Destination .\unpacked
           Assert-SHA256 .\unpacked\ICHOR\ICHOR.exe "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
           Assert-SHA256 .\unpacked\ICHOR\ICHOR.pck "d1807717ec5f06cf6999b38690081a2694524c38a013099de1389431eb1d52a9"
       - name: Require Defender coverage on this disposable GitHub runner
@@ -34,18 +35,26 @@ jobs:
           if ((Get-MpPreference).ExclusionPath -contains $drive) {
             Remove-MpPreference -ExclusionPath $drive -ErrorAction Stop
           }
+          Set-MpPreference -DisableArchiveScanning $false -ErrorAction Stop
+          try {
+            Update-MpSignature -UpdateSource MMPC -ErrorAction Stop
+          } catch {
+            Write-Output '::warning::Signature update unavailable. Check installed signature age.'
+          }
           Start-Sleep -Seconds 3
           $status = Get-MpComputerStatus
           $prefs = Get-MpPreference
+          if ($prefs.DisableArchiveScanning) { throw 'Archive scanning unavailable' }
           $excluded = [bool]($prefs.ExclusionPath | Where-Object { $files.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
           Write-Output "::notice::Mode $($status.AMRunningMode), engine $($status.AMEngineVersion), signature $($status.AntivirusSignatureVersion), age $($status.AntivirusSignatureAge) days, workspace excluded $excluded"
           if (!$status.AntivirusEnabled -or $status.AMRunningMode -ne 'Normal' -or $excluded -or $status.AntivirusSignatureAge -gt 7) {
             throw 'No active Defender coverage for workspace'
           }
-      - name: Scan extracted game with Microsoft Defender
+      - name: Scan release ZIP and extracted files with Microsoft Defender
         shell: pwsh
         run: |
           $files = (Resolve-Path .\unpacked).Path
+          Write-Output "::notice::Scanning ZIP and game folder with archive scanning enabled"
           $start = Get-Date
           Start-MpScan -ScanType CustomScan -ScanPath $files -ErrorAction Stop
           Start-Sleep -Seconds 3
@@ -57,7 +66,7 @@ jobs:
           if (!(Test-Path .\unpacked\ICHOR\ICHOR.exe) -or !(Test-Path .\unpacked\ICHOR\ICHOR.pck)) {
             throw 'Missing files after scan'
           }
-          Write-Output '::notice::Defender custom scan completed with no detections reported for the extracted folder'
+          Write-Output '::notice::Defender custom scan completed with no detections reported for the ZIP and extracted folder'
       - name: Launch the Windows game from its own directory
         shell: pwsh
         run: |
