@@ -15,6 +15,7 @@ jobs:
       - name: Verify exact release files
         shell: pwsh
         run: |
+          trap { Write-Output "::error::$($_.Exception.Message)"; exit 1 }
           function Assert-SHA256($File, $Digest) {
             if ((Get-FileHash $File).Hash -ne $Digest) { throw "Hash mismatch for $File" }
           }
@@ -27,6 +28,7 @@ jobs:
       - name: Require Defender coverage on this disposable GitHub runner
         shell: pwsh
         run: |
+          trap { Write-Output "::error::$($_.Exception.Message)"; exit 1 }
           if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires a disposable GitHub-hosted VM' }
           $files = (Resolve-Path .\unpacked).Path
           $drive = [IO.Path]::GetPathRoot($files)
@@ -36,15 +38,12 @@ jobs:
             Remove-MpPreference -ExclusionPath $drive -ErrorAction Stop
           }
           Set-MpPreference -DisableArchiveScanning $false -ErrorAction Stop
-          try {
-            Update-MpSignature -UpdateSource MMPC -ErrorAction Stop
-          } catch {
-            Write-Output '::warning::Signature update unavailable. Check installed signature age.'
-          }
-          Start-Sleep -Seconds 3
+          # Hosted images contain a recent signature database. Check its age explicitly.
+          Start-Sleep -Seconds 5
           $status = Get-MpComputerStatus
           $prefs = Get-MpPreference
-          if ($prefs.DisableArchiveScanning) { throw 'Archive scanning unavailable' }
+          Write-Output "::notice::Archive scanning enabled $(!$prefs.DisableArchiveScanning)"
+          if ($prefs.DisableArchiveScanning) { throw 'The hosted runner did not enable archive scanning' }
           $excluded = [bool]($prefs.ExclusionPath | Where-Object { $files.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
           Write-Output "::notice::Mode $($status.AMRunningMode), engine $($status.AMEngineVersion), signature $($status.AntivirusSignatureVersion), age $($status.AntivirusSignatureAge) days, workspace excluded $excluded"
           if (!$status.AntivirusEnabled -or $status.AMRunningMode -ne 'Normal' -or $excluded -or $status.AntivirusSignatureAge -gt 7) {
@@ -53,6 +52,7 @@ jobs:
       - name: Scan release ZIP and extracted files with Microsoft Defender
         shell: pwsh
         run: |
+          trap { Write-Output "::error::$($_.Exception.Message)"; exit 1 }
           $files = (Resolve-Path .\unpacked).Path
           Write-Output "::notice::Scanning ZIP and game folder with archive scanning enabled"
           $start = Get-Date
@@ -70,6 +70,7 @@ jobs:
       - name: Launch the Windows game from its own directory
         shell: pwsh
         run: |
+          trap { Write-Output "::error::$($_.Exception.Message)"; exit 1 }
           $dir = (Resolve-Path .\unpacked\ICHOR).Path
           $process = Start-Process -FilePath "$dir\ICHOR.exe" -WorkingDirectory $dir -ArgumentList '--headless --quit-after 8 --log-file launch.log' -PassThru -Wait
           if ($process.ExitCode -ne 0) { throw "Game failed with exit code $($process.ExitCode)" }
