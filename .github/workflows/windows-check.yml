@@ -1,0 +1,52 @@
+name: Test ICHOR Windows folder
+on:
+  push:
+    branches: [qa/ichor-windows-folder]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify exact release files
+        shell: pwsh
+        run: |
+          function Assert-SHA256($File, $Digest) {
+            if ((Get-FileHash $File).Hash -ne $Digest) { throw "Hash mismatch for $File" }
+          }
+          $zip = "ICHOR-Portable-Windows-x64.zip"
+          Assert-SHA256 $zip "01b55e1a5184bebcdbd6e36c5c31ef835e354d867c85ea9452917b4d97875aa1"
+          Expand-Archive $zip -DestinationPath .\unpacked
+          Assert-SHA256 .\unpacked\ICHOR\ICHOR.exe "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+          Assert-SHA256 .\unpacked\ICHOR\ICHOR.pck "d1807717ec5f06cf6999b38690081a2694524c38a013099de1389431eb1d52a9"
+      - name: Check for active Defender and scan when available
+        shell: pwsh
+        run: |
+          if (!(Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue)) {
+            Write-Warning 'Defender is unavailable'
+            exit 0
+          }
+          $status = Get-MpComputerStatus
+          $status | Select-Object AMRunningMode,AntiVirusEnabled,AntivirusSignatureVersion,AntivirusSignatureAge
+          $files = (Resolve-Path .\unpacked).Path
+          if (!$status.AntivirusEnabled -or $status.AMRunningMode -ne 'Normal' -or
+              ((Get-MpPreference).ExclusionPath | Where-Object { $files.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })) {
+            Write-Warning 'Defender scan unavailable on this runner'
+            exit 0
+          }
+          Start-MpScan -ScanType CustomScan -ScanPath $files
+          if (Get-MpThreatDetection | Where-Object { $_.Resources -like "*$files*" }) { throw "Detection reported" }
+          Write-Host 'Custom scan completed'
+      - name: Launch the Windows game from its own directory
+        shell: pwsh
+        run: |
+          $dir = (Resolve-Path .\unpacked\ICHOR).Path
+          $process = Start-Process -FilePath "$dir\ICHOR.exe" -WorkingDirectory $dir -ArgumentList '--headless --quit-after 8 --log-file launch.log' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Game failed with exit code $($process.ExitCode)" }
+          $output = Get-Content "$dir\launch.log" -Raw
+          Write-Output $output
+          if (!$output -or $output -match 'ERROR:|SCRIPT ERROR' -or $output -notmatch 'Godot Engine') { throw 'Startup failed' }
