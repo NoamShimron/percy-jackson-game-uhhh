@@ -9,7 +9,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Verify exact release files
@@ -23,24 +23,32 @@ jobs:
           Expand-Archive $zip -DestinationPath .\unpacked
           Assert-SHA256 .\unpacked\ICHOR\ICHOR.exe "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
           Assert-SHA256 .\unpacked\ICHOR\ICHOR.pck "d1807717ec5f06cf6999b38690081a2694524c38a013099de1389431eb1d52a9"
-      - name: Check for active Defender and scan when available
+      - name: Check Defender coverage
+        id: coverage
         shell: pwsh
         run: |
           if (!(Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue)) {
-            Write-Warning 'Defender is unavailable'
+            Write-Output '::warning::Defender is not installed. No Defender result.'
             exit 0
           }
           $status = Get-MpComputerStatus
-          $status | Select-Object AMRunningMode,AntiVirusEnabled,AntivirusSignatureVersion,AntivirusSignatureAge
           $files = (Resolve-Path .\unpacked).Path
-          if (!$status.AntivirusEnabled -or $status.AMRunningMode -ne 'Normal' -or
-              ((Get-MpPreference).ExclusionPath | Where-Object { $files.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })) {
-            Write-Warning 'Defender scan unavailable on this runner'
+          $prefs = Get-MpPreference
+          $excluded = [bool]($prefs.ExclusionPath | Where-Object { $files.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
+          Write-Output "::notice::Mode $($status.AMRunningMode), engine $($status.AMEngineVersion), signature $($status.AntivirusSignatureVersion), age $($status.AntivirusSignatureAge) days, workspace excluded $excluded"
+          if (!$status.AntivirusEnabled -or $status.AMRunningMode -ne 'Normal' -or $excluded -or $status.AntivirusSignatureAge -gt 7) {
+            Write-Output '::warning::Runner does not provide active current Defender coverage for this workspace. No Defender result.'
             exit 0
           }
+          'available=true' >> $env:GITHUB_OUTPUT
+      - name: Scan extracted game with Defender
+        if: steps.coverage.outputs.available == 'true'
+        shell: pwsh
+        run: |
+          $files = (Resolve-Path .\unpacked).Path
           Start-MpScan -ScanType CustomScan -ScanPath $files
           if (Get-MpThreatDetection | Where-Object { $_.Resources -like "*$files*" }) { throw "Detection reported" }
-          Write-Host 'Custom scan completed'
+          Write-Output '::notice::Defender custom scan finished with no detections reported for the extracted folder'
       - name: Launch the Windows game from its own directory
         shell: pwsh
         run: |
