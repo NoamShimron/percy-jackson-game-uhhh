@@ -23,32 +23,41 @@ jobs:
           Expand-Archive $zip -DestinationPath .\unpacked
           Assert-SHA256 .\unpacked\ICHOR\ICHOR.exe "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
           Assert-SHA256 .\unpacked\ICHOR\ICHOR.pck "d1807717ec5f06cf6999b38690081a2694524c38a013099de1389431eb1d52a9"
-      - name: Check Defender coverage
-        id: coverage
+      - name: Require Defender coverage on this disposable GitHub runner
         shell: pwsh
         run: |
-          if (!(Get-Command Get-MpComputerStatus -ErrorAction SilentlyContinue)) {
-            Write-Output '::warning::Defender is not installed. No Defender result.'
-            exit 0
-          }
-          $status = Get-MpComputerStatus
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Requires a disposable GitHub-hosted VM' }
           $files = (Resolve-Path .\unpacked).Path
+          $drive = [IO.Path]::GetPathRoot($files)
+          # The hosted image excludes the entire workspace volume. Remove only
+          # that default exclusion to extend protection to the test folder.
+          if ((Get-MpPreference).ExclusionPath -contains $drive) {
+            Remove-MpPreference -ExclusionPath $drive -ErrorAction Stop
+          }
+          Start-Sleep -Seconds 3
+          $status = Get-MpComputerStatus
           $prefs = Get-MpPreference
           $excluded = [bool]($prefs.ExclusionPath | Where-Object { $files.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
           Write-Output "::notice::Mode $($status.AMRunningMode), engine $($status.AMEngineVersion), signature $($status.AntivirusSignatureVersion), age $($status.AntivirusSignatureAge) days, workspace excluded $excluded"
           if (!$status.AntivirusEnabled -or $status.AMRunningMode -ne 'Normal' -or $excluded -or $status.AntivirusSignatureAge -gt 7) {
-            Write-Output '::warning::Runner does not provide active current Defender coverage for this workspace. No Defender result.'
-            exit 0
+            throw 'No active Defender coverage for workspace'
           }
-          'available=true' >> $env:GITHUB_OUTPUT
-      - name: Scan extracted game with Defender
-        if: steps.coverage.outputs.available == 'true'
+      - name: Scan extracted game with Microsoft Defender
         shell: pwsh
         run: |
           $files = (Resolve-Path .\unpacked).Path
-          Start-MpScan -ScanType CustomScan -ScanPath $files
+          $start = Get-Date
+          Start-MpScan -ScanType CustomScan -ScanPath $files -ErrorAction Stop
+          Start-Sleep -Seconds 3
+          $events = Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1000,1001,1002,1116; StartTime=$start }
+          Write-Output "::notice::Defender event IDs $($events.Id -join ',')"
           if (Get-MpThreatDetection | Where-Object { $_.Resources -like "*$files*" }) { throw "Detection reported" }
-          Write-Output '::notice::Defender custom scan finished with no detections reported for the extracted folder'
+          if ($events.Id -contains 1116 -or $events.Id -contains 1002) { throw 'Threat or interruption' }
+          if ($events.Id -notcontains 1000 -or $events.Id -notcontains 1001) { throw 'Scan completion unconfirmed' }
+          if (!(Test-Path .\unpacked\ICHOR\ICHOR.exe) -or !(Test-Path .\unpacked\ICHOR\ICHOR.pck)) {
+            throw 'Missing files after scan'
+          }
+          Write-Output '::notice::Defender custom scan completed with no detections reported for the extracted folder'
       - name: Launch the Windows game from its own directory
         shell: pwsh
         run: |
